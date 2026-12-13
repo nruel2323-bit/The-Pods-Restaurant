@@ -6,7 +6,71 @@ const tb=document.getElementById('tabs'),it=document.getElementById('items');
 function show(k){[...tb.children].forEach(b=>b.classList.toggle('on',b.textContent==k));it.innerHTML=M[k].map(r=>`<div class="it"><div><h3>${r[0]}</h3><small>${r[1]}</small></div><b>${r[2]}</b></div>`).join('')}
 Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>show(k);tb.append(b)});show('Appetizers');
 g.innerHTML=[1,2,3,4,5,6,7,8,'9+'].map(n=>`<option${n==2?' selected':''}>${n}</option>`).join('');
-bf.onsubmit=e=>{e.preventDefault();open(`https://wa.me/${WA}?text=`+encodeURIComponent(`Hi The Pods! Table request:\nName: ${n.value}\nDate: ${d.value}\nTime: ${t.value}\nGuests: ${g.value}\nOccasion: ${o.value}`),'_blank')};
+
+const bookingForm = document.getElementById('bf');
+
+bookingForm.onsubmit = async (e) => {
+  e.preventDefault();
+
+  const customerName = document.getElementById('n').value.trim();
+  const bookingDate = document.getElementById('d').value;
+  const bookingTime = document.getElementById('t').value;
+  const guestValue = document.getElementById('g').value;
+  const occasion = document.getElementById('o').value;
+
+  const guests = guestValue === '9+' ? 9 : Number(guestValue);
+
+  if (!customerName || !bookingDate || !bookingTime || !guests) {
+    alert('Please complete all booking details.');
+    return;
+  }
+
+  const submitButton = bookingForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Saving booking...';
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('bookings')
+      .insert([{
+        customer_name: customerName,
+        booking_date: bookingDate,
+        booking_time: bookingTime,
+        guests: guests,
+        occasion: occasion
+      }])
+      .select('id')
+      .single();
+
+    if (error) throw error;
+
+    alert('Your booking request has been saved! Booking reference: ' + data.id);
+
+    const message = `Hi The Pods! Table request:
+Name: ${customerName}
+Date: ${bookingDate}
+Time: ${bookingTime}
+Guests: ${guestValue}
+Occasion: ${occasion}
+Booking reference: ${data.id}`;
+
+    window.open(
+      `https://wa.me/${WA}?text=${encodeURIComponent(message)}`,
+      '_blank'
+    );
+
+    bookingForm.reset();
+
+  } catch (error) {
+    console.error('Booking error:', error);
+    alert('We could not save your booking. Please try again. ' + error.message);
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Send on WhatsApp';
+  }
+};
+
 wa.href=`https://wa.me/${WA}`;
 /* reveal + tilt */
 const io=new IntersectionObserver(e=>e.forEach(i=>i.isIntersecting&&i.target.classList.add('in')),{threshold:.12});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
