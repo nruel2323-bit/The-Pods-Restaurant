@@ -31,6 +31,7 @@ bookingForm.onsubmit = async (e) => {
 
   try {
     const { data, error } = await supabaseClient
+      const supabaseClient = window.supabaseClient;
       .from('bookings')
       .insert([{
         customer_name: customerName,
