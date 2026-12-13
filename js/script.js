@@ -4,7 +4,7 @@
    Main website JavaScript + Supabase
 ========================================= */
 
-const WA = '254700000000'; // Replace with your real WhatsApp number
+const WA = '254185933453'; // Replace with your real WhatsApp number
 
 const IM = {
   pod: 'the_pods.jpeg',
