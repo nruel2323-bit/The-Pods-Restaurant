@@ -30,18 +30,23 @@ bookingForm.onsubmit = async (e) => {
   submitButton.textContent = 'Saving booking...';
 
   try {
-    const { data, error } = await supabaseClient
-      const supabaseClient = window.supabaseClient;
-      .from('bookings')
-      .insert([{
-        customer_name: customerName,
-        booking_date: bookingDate,
-        booking_time: bookingTime,
-        guests: guests,
-        occasion: occasion
-      }])
-      .select('id')
-      .single();
+    const client = window.supabaseClient;
+
+if (!client) {
+  throw new Error('Supabase is not connected. Check the Supabase setup in index.html.');
+}
+
+const { data, error } = await client
+  .from('bookings')
+  .insert([{
+    customer_name: customerName,
+    booking_date: bookingDate,
+    booking_time: bookingTime,
+    guests: guests,
+    occasion: occasion
+  }])
+  .select('id')
+  .single();
 
     if (error) throw error;
 
